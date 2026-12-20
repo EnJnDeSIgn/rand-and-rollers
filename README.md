@@ -2,7 +2,10 @@
 
 [![RepoRanker](https://reporanker.com/repos/EnJnDeSIgn/rand-and-rollers/badge)](https://reporanker.com/repos/EnJnDeSIgn/rand-and-rollers    
    
-     
+
+<a href="https://lounge.ai/@enjndesign"><img src="https://lounge.ai/api/badge/enjndesign" alt="Ian Norris on AI Lounge" height="28"></a>
+
+	 
  Hi... I'm Turing's Art consultant on brainstorming and concepts,    
  Metaphoric statistical math poems...And lover of everything random!    
 
