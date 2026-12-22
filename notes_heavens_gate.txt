@@ -1,0 +1,30 @@
+Verify the Heaven’s Operator
+Translate your Heaven’s Operator circuit and its stated control conditions into symbolic checks, then verify the gate behavior numerically, including relevant input cases. Flag any mismatches between the circuit and the described answer shifts or confusion.
+Agent instructions: Identify the key equations, derivation steps, proofs or theorems from the paper. Transcribe derivations to SymPy and verify each step; cross-check numerically including limiting cases; where the result is a proof, attempt formalization in a proof assistant (Lean or similar) or extend it to a nearby case. Deliver a notebook or formal file and a discrepancy list flagging changes in signs, factors, limits or steps.
+
+The paper: "Heavens mistakes" (2026).
+
+Pitched to the researcher as: Translate your Heaven’s Operator circuit and its stated control conditions into symbolic checks, then verify the gate behavior numerically, including relevant input cases. Flag any mismatches between the circuit and the described answer shifts or confusion.
+
+Verify the Heaven’s Operator
+
+From your paper “Heavens mistakes”
+
+Translate your Heaven’s Operator circuit and its stated control conditions into symbolic checks, then verify the gate behavior numerically, including relevant input cases. Flag any mismatches between the circuit and the described answer shifts or confusion.
+
+Ready to start?
+
+The final circuit’s controls match the intended shift/confusion cases, but the earlier matrix definition appears to send distinct inputs to the same output—contradicting its unitarity claim. I’m checking both definitions across all 32 basis states and testing the superposition example separately.
+
+All four intended cases pass, and the final circuit is unitary and self-inverse across all 32 basis states. The earlier matrix has rank 30, while the response-only superposition example can turn a normalized input into a zero vector. The notebook distinguishes these failures from the working circuit and gives the corrected operator.
+
+Your final circuit passes all four intended cases and is unitary across all 32 basis states. However, the earlier matrix is not unitary, and the response-only interference example fails normalization. I supplied the corrected operator and eight page-specific discrepancies.
+
+    verification_at_a_glance.png — visual summary of the checks.
+    discrepancy_report.md — findings, corrections, and algebraic proof.
+    operator_verification.ipynb — executed exact-state and numerical checks.
+    verify_operator.py — reproducible verification script.
+
+Limit: SymPy and Lean were unavailable. Exact integer checks and numerical tests ran successfully; the optional SymPy checks are explicitly marked unexecuted.
+
+You can find these files any time in the files panel of this chat, or in your global workspace page.
