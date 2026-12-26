@@ -1794,18 +1794,74 @@ def handle_ask_code():
     else:
         print("Query cancelled.")
 
-def handle_ask_story():
-    """Handle the /story command to query the AI for a story."""
-    query = input("Your Story Prompt: ").strip()
-    if query:
-        story_elements = generate_story_elements()
-        try:
-            response = CHAIN.invoke({"context": story_elements, "extra_context": query, "question": generate_propp_story()})
-            print("\nEnJN Design StoryTeller:\n", response)
-        except Exception as e:
-            print("Error generating story:", e)
-    else:
-        print("Story generation cancelled.")
+# Story mode uses a separate prompt so fiction is not confused with factual memory.
+STORY_TEMPLATE = """You are a skilled fiction writer, not a plot-list generator.
+Write a COMPLETE original story in vivid prose, 700-1100 words, based on the brief.
+The user's premise takes priority over randomized suggestions. Keep character names,
+setting, chronology, and established rules consistent. Incorporate the selected Propp
+functions as a coherent causal sequence, but NEVER list or label functions, plot points,
+or an outline in the finished story. Include a clear opening, rising tension, meaningful
+character choices, a climax, consequences, and a satisfying resolution. Include natural
+dialogue and sensory details. Treat the story as fiction, not verified real-world fact.
+Do not claim that the story's invented details came from saved factual memory.
+
+Story brief:
+{brief}
+
+Write the story now, with a title followed by narrative paragraphs.
+"""
+
+def build_story_brief(query):
+    """Build one coherent story brief while preserving the original data banks."""
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("A story prompt is required")
+    elements = select_random_elements()
+    # Select a causal arc rather than arbitrary functions that contradict each other.
+    arc_groups = [
+        ("9. Lack", "10. Mediation"),
+        ("11. Counteraction", "12. Departure"),
+        ("13. First Function of the Donor", "14. Hero’s Reaction", "15. Receipt of a Magical Agent"),
+        ("16. Guidance", "17. Struggle"),
+        ("19. Victory", "20. Liquidation"),
+        ("21. Return", "28. Recognition"),
+    ]
+    chosen = [random.choice(group) for group in arc_groups]
+    steps = "\n".join(f"- {name}: {PROPP_FUNCTIONS[name]['description']}" for name in chosen)
+    return f"""USER PREMISE (highest priority): {query.strip()}
+OPTIONAL CREATIVE INSPIRATION (adapt or discard if inconsistent with premise):
+Location: {elements['location']}
+Supporting character archetype: {elements['character']}
+Character contradiction: {elements['complex_characteristic']}
+Possible subplot: {elements['plot_point_title']} - {elements['plot_point_description']}
+Folktale motif: {elements['folktale_function']}
+NARRATIVE BEATS (use in causal order; do not print labels):
+{steps}
+Keep the protagonist, genre and setting requested by the user. Give characters
+individual motivations and ensure their choices cause the next events."""
+
+def generate_full_story(query, model_chain=None):
+    """Generate finished prose; model_chain can be mocked for offline tests."""
+    brief = build_story_brief(query)
+    chain = model_chain
+    if chain is None:
+        chain = ChatPromptTemplate.from_template(STORY_TEMPLATE) | MODEL
+    response = chain.invoke({"brief": brief})
+    text = str(response).strip()
+    if not text:
+        raise ValueError("The model returned an empty story")
+    return text
+
+def handle_ask_story(query=None):
+    """Interactive story entry point, also accepts /story <prompt>."""
+    if query is None:
+        query = input("Your Story Prompt: ").strip()
+    if not query or not query.strip():
+        print("Story generation cancelled: please provide a prompt.")
+        return
+    try:
+        print("\nEnJN Design StoryTeller:\n", generate_full_story(query))
+    except Exception as exc:
+        print("Error generating story:", exc)
 
 def handle_conversation():
     """Conversation loop for interactive storytelling and code management."""
@@ -1819,6 +1875,8 @@ def handle_conversation():
             handle_code_mode()
         elif user_input.lower() == "/story":
             handle_ask_story()
+        elif user_input.lower().startswith("/story "):
+            handle_ask_story(user_input[7:])
         elif user_input.lower() == "/train":
             handle_train_command()
         elif user_input.lower().startswith("/recall "):
